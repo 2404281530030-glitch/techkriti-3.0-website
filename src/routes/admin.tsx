@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { adminClient as supabase } from "@/lib/admin-client";
+import { AdminLogin } from "@/components/AdminLogin";
+import { LayoutDashboard, Users, CreditCard, CalendarDays, UsersRound, Settings2, RefreshCw, LogOut } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
-import { useAuth } from "@/hooks/useAuth";
 import { events3 } from "@/data/events3";
 import { downloadCsv } from "@/lib/csv";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/admin")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Admin Control Room · Techkriti 3.0" },
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: AdminPage,
+  component: AdminGate,
 });
 
 type P = Tables<"participants">;
@@ -36,8 +38,39 @@ type S = Tables<"settings">;
 
 const eventTitle = (slug: string) => events3.find((e) => e.slug === slug)?.title ?? slug;
 
-function AdminPage() {
-  const { isAdmin, loading } = useAuth();
+function AdminGate() {
+  const [status, setStatus] = useState<'loading' | 'out' | 'ok'>('loading');
+  const [email, setEmail] = useState('');
+  const verify = async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) { setStatus('out'); return; }
+    const role = await supabase.rpc('has_role', { _user_id: data.user.id, _role: 'admin' });
+    if (role.error || !role.data) { await supabase.auth.signOut(); setStatus('out'); return; }
+    setEmail(data.user.email ?? ''); setStatus('ok');
+  };
+  useEffect(() => {
+    verify();
+    const { data } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'SIGNED_OUT') { setStatus('out'); setEmail(''); }
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  if (status === 'loading') return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Verifying access…</div>;
+  if (status === 'out') return <AdminLogin onSignedIn={verify} />;
+  return <AdminPage email={email} onSignOut={async () => { await supabase.auth.signOut(); setStatus('out'); }} />;
+}
+
+const sections = [
+  { value: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { value: 'participants', label: 'Participants', icon: Users },
+  { value: 'payments', label: 'Payments', icon: CreditCard },
+  { value: 'events', label: 'Events', icon: CalendarDays },
+  { value: 'teams', label: 'Teams', icon: UsersRound },
+  { value: 'settings', label: 'Settings', icon: Settings2 },
+];
+
+function AdminPage({ email, onSignOut }: { email: string; onSignOut: () => void }) {
+  const [tab, setTab] = useState('overview');
   const [people, setPeople] = useState<P[]>([]);
   const [regs, setRegs] = useState<R[]>([]);
   const [teams, setTeams] = useState<T[]>([]);
@@ -52,7 +85,8 @@ function AdminPage() {
       supabase.from("teams").select("*"),
       supabase.from("settings").select("*").eq("id", 1).maybeSingle(),
     ]);
-    if (p.error) toast.error(p.error.message);
+    const failure = [p.error, r.error, t.error, s.error].find(Boolean);
+    if (failure) toast.error('Could not refresh all data. Please try again.');
     setPeople(p.data ?? []);
     setRegs(r.data ?? []);
     setTeams(t.data ?? []);
@@ -61,47 +95,39 @@ function AdminPage() {
   };
 
   useEffect(() => {
-    if (isAdmin) load();
-  }, [isAdmin]);
-
-  if (loading) return <div className="min-h-screen pt-32 text-center text-muted-foreground">Loading…</div>;
-  if (!isAdmin)
-    return (
-      <div className="min-h-screen pt-32 text-center">
-        <h1 className="font-display text-2xl">Access denied</h1>
-        <p className="mt-2 text-muted-foreground">This area is for Techkriti organisers only.</p>
-        <Link to="/" className="mt-6 inline-block text-primary underline">Go home</Link>
-      </div>
-    );
+    load();
+  }, []);
 
   return (
-    <div className="mx-auto min-h-screen max-w-7xl px-4 pb-20 pt-28">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-primary">Organiser</p>
-          <h1 className="font-display text-3xl md:text-4xl">Control Room</h1>
-        </div>
-        <Button variant="outline" onClick={load} disabled={busy}>{busy ? "Refreshing…" : "Refresh data"}</Button>
-      </div>
-      <Tabs defaultValue="overview">
-        <TabsList className="mb-6 flex-wrap h-auto">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="participants">Participants</TabsTrigger>
-          <TabsTrigger value="events">Events</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+    <Tabs value={tab} onValueChange={setTab} className="min-h-screen bg-background md:grid md:grid-cols-[224px_minmax(0,1fr)]">
+      <aside className="border-b border-border bg-card md:sticky md:top-0 md:h-screen md:border-b-0 md:border-r">
+        <div className="px-5 py-6"><p className="font-display text-lg">Techkriti 3.0</p><p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">Organiser console</p></div>
+        <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none bg-transparent px-3 pb-3 md:flex-col md:items-stretch">
+          {sections.map(s => <TabsTrigger key={s.value} value={s.value} className="shrink-0 justify-start gap-3 rounded-md px-3 py-3 data-[state=active]:bg-primary/15 data-[state=active]:text-primary"><s.icon className="h-4 w-4" />{s.label}</TabsTrigger>)}
         </TabsList>
+        <div className="hidden border-t border-border p-4 md:block"><p className="break-all text-xs text-muted-foreground">{email}</p><Button variant="ghost" className="mt-3 w-full justify-start" onClick={onSignOut}><LogOut className="h-4 w-4" /> Sign out</Button></div>
+      </aside>
+      <main className="min-w-0">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-5 md:px-8">
+          <h1 className="font-display text-2xl">{sections.find(s => s.value === tab)?.label}</h1>
+          <div className="flex gap-2"><Button variant="outline" onClick={load} disabled={busy}><RefreshCw className="h-4 w-4" />{busy ? 'Refreshing…' : 'Refresh'}</Button><Button variant="ghost" className="md:hidden" aria-label="Sign out" onClick={onSignOut}><LogOut className="h-4 w-4" /></Button></div>
+        </header>
+        <div className="p-4 md:p-8">
         <TabsContent value="overview"><Overview people={people} regs={regs} teams={teams} /></TabsContent>
         <TabsContent value="participants"><Participants people={people} regs={regs} onChange={load} /></TabsContent>
+        <TabsContent value="payments"><PaymentsTab people={people} /></TabsContent>
         <TabsContent value="events"><EventsTab people={people} regs={regs} teams={teams} onChange={load} /></TabsContent>
+        <TabsContent value="teams"><TeamsTab people={people} regs={regs} teams={teams} /></TabsContent>
         <TabsContent value="settings">{settings && <SettingsTab s={settings} onChange={load} />}</TabsContent>
-      </Tabs>
-    </div>
+        </div>
+      </main>
+    </Tabs>
   );
 }
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
-    <div className="glass rounded-2xl p-5">
+    <div className="rounded-lg border border-border bg-card p-5">
       <p className="text-xs uppercase tracking-widest text-muted-foreground">{label}</p>
       <p className="mt-2 font-display text-3xl">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
@@ -131,12 +157,12 @@ function Overview({ people, regs, teams }: { people: P[]; regs: R[]; teams: T[] 
         <Stat label="Event entries" value={regs.length} hint={`${teams.length} teams`} />
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="glass rounded-2xl p-5 lg:col-span-2">
+        <div className="border-t border-border py-5 lg:col-span-2">
           <h3 className="mb-4 font-display">Registrations per event</h3>
           <div className="space-y-2">
             {perEvent.map(({ e, n }) => (
               <div key={e.slug} className="flex items-center gap-3 text-sm">
-                <span className="w-44 shrink-0 truncate">{e.title}</span>
+                <span className="w-32 shrink-0 truncate sm:w-44" title={e.title}>{e.title}</span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                   <div className="h-full gradient-brand" style={{ width: `${(n / max) * 100}%` }} />
                 </div>
@@ -145,7 +171,7 @@ function Overview({ people, regs, teams }: { people: P[]; regs: R[]; teams: T[] 
             ))}
           </div>
         </div>
-        <div className="glass rounded-2xl p-5">
+        <div className="border-t border-border py-5">
           <h3 className="mb-4 font-display">Top colleges</h3>
           {topColleges.length === 0 && <p className="text-sm text-muted-foreground">No data yet.</p>}
           <ul className="space-y-2 text-sm">
@@ -163,6 +189,8 @@ function Participants({ people, regs, onChange }: { people: P[]; regs: R[]; onCh
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
   const [edit, setEdit] = useState<P | null>(null);
+  const [page, setPage] = useState(0);
+  useEffect(() => { setPage(0); }, [q, status]);
 
   const list = useMemo(() => {
     const s = q.toLowerCase().trim();
@@ -194,7 +222,7 @@ function Participants({ people, regs, onChange }: { people: P[]; regs: R[]; onCh
         </select>
         <Button variant="outline" onClick={exportCsv} disabled={!list.length}>Download CSV ({list.length})</Button>
       </div>
-      <div className="glass overflow-x-auto rounded-2xl">
+      <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase tracking-wider text-muted-foreground">
             <tr className="border-b border-border">
@@ -202,7 +230,7 @@ function Participants({ people, regs, onChange }: { people: P[]; regs: R[]; onCh
             </tr>
           </thead>
           <tbody>
-            {list.map((p) => (
+            {list.slice(page * 25, (page + 1) * 25).map((p) => (
               <tr key={p.user_id} className="border-b border-border/50 hover:bg-muted/30">
                 <td className="p-3 font-mono text-xs">{p.participant_code}</td>
                 <td className="p-3">{p.full_name || <span className="text-muted-foreground">—</span>}</td>
@@ -221,6 +249,7 @@ function Participants({ people, regs, onChange }: { people: P[]; regs: R[]; onCh
           </tbody>
         </table>
       </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span>{list.length} participants · Page {page + 1} of {Math.max(1, Math.ceil(list.length / 25))}</span><div className="flex gap-2"><Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(n => n - 1)}>Previous</Button><Button variant="outline" size="sm" disabled={(page + 1) * 25 >= list.length} onClick={() => setPage(n => n + 1)}>Next</Button></div></div>
       {edit && <EditDialog p={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); onChange(); }} />}
     </div>
   );
@@ -233,6 +262,7 @@ function EditDialog({ p, onClose, onSaved }: { p: P; onClose: () => void; onSave
     setF({ ...f, [k]: k === "amount_paid" ? Number(e.target.value) || 0 : e.target.value });
 
   const save = async () => {
+    if (!f.full_name.trim() || !Number.isSafeInteger(f.amount_paid) || f.amount_paid < 0) { toast.error('Enter a name and whole non-negative amount.'); return; }
     setSaving(true);
     const markPaid = f.payment_status === "paid" && p.payment_status !== "paid";
     const { error } = await supabase.from("participants").update({
@@ -317,7 +347,7 @@ function EventsTab({ people, regs, teams, onChange }: { people: P[]; regs: R[]; 
         <Button variant="outline" onClick={exportCsv} disabled={!rows.length}>Download this event</Button>
         <Button variant="outline" onClick={exportAll} disabled={!regs.length}>Download all entries</Button>
       </div>
-      <div className="glass overflow-x-auto rounded-2xl">
+      <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase tracking-wider text-muted-foreground">
             <tr className="border-b border-border">{["ID", "Name", "College", "Team", "Payment", ""].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
@@ -344,19 +374,62 @@ function EventsTab({ people, regs, teams, onChange }: { people: P[]; regs: R[]; 
   );
 }
 
+function PaymentsTab({ people }: { people: P[] }) {
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('all');
+  const rows = people.filter(p => (status === 'all' || p.payment_status === status) &&
+    [p.full_name, p.email, p.participant_code, p.razorpay_payment_id ?? ''].some(v => v.toLowerCase().includes(query.toLowerCase())));
+  const paid = people.filter(p => p.payment_status === 'paid');
+  return <div className="space-y-6">
+    <div className="grid gap-4 sm:grid-cols-3">
+      <Stat label="Collected" value={`₹${paid.reduce((n, p) => n + p.amount_paid, 0).toLocaleString('en-IN')}`} />
+      <Stat label="Online payments" value={paid.filter(p => p.razorpay_payment_id).length} />
+      <Stat label="Awaiting payment" value={people.filter(p => p.payment_status === 'pending').length} />
+    </div>
+    <div className="flex flex-wrap gap-3">
+      <Input aria-label="Search payments" placeholder="Search participant or payment ID" className="max-w-sm" value={query} onChange={e => setQuery(e.target.value)} />
+      <select aria-label="Payment status filter" className="rounded-md border border-input bg-background px-3" value={status} onChange={e => setStatus(e.target.value)}><option value="all">All statuses</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="refunded">Refunded</option></select>
+      <Button variant="outline" disabled={!rows.length} onClick={() => downloadCsv('techkriti-payments.csv', rows.map(p => ({ ID: p.participant_code, Name: p.full_name, Email: p.email, Status: p.payment_status, Amount: p.amount_paid, Order: p.razorpay_order_id, Payment: p.razorpay_payment_id, PaidAt: p.paid_at })))}>Download payments CSV</Button>
+    </div>
+    <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full text-left text-sm">
+      <thead className="bg-muted text-xs text-muted-foreground"><tr>{['Participant', 'Status', 'Amount', 'Payment ID', 'Paid at'].map(h => <th className="p-3" key={h}>{h}</th>)}</tr></thead>
+      <tbody>{rows.map(p => <tr className="border-t border-border" key={p.user_id}><td className="p-3">{p.full_name}<div className="text-xs text-muted-foreground">{p.participant_code}</div></td><td className="p-3">{p.payment_status}</td><td className="p-3 tabular-nums">₹{p.amount_paid}</td><td className="p-3 font-mono text-xs">{p.razorpay_payment_id ?? (p.payment_status === 'paid' ? 'Manual / offline' : '—')}</td><td className="p-3 text-xs">{p.paid_at ? new Date(p.paid_at).toLocaleString('en-IN') : '—'}</td></tr>)}{!rows.length && <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">No matching payments.</td></tr>}</tbody>
+    </table></div>
+  </div>;
+}
+
+function TeamsTab({ people, regs, teams }: { people: P[]; regs: R[]; teams: T[] }) {
+  const [query, setQuery] = useState('');
+  const rows = teams.filter(t => [t.name, eventTitle(t.event_slug)].some(v => v.toLowerCase().includes(query.toLowerCase())));
+  const person = new Map(people.map(p => [p.user_id, p]));
+  return <div className="space-y-4">
+    <div className="flex flex-wrap gap-3"><Input aria-label="Search teams" className="max-w-sm" value={query} placeholder="Search team or event" onChange={e => setQuery(e.target.value)} /><Button variant="outline" disabled={!rows.length} onClick={() => downloadCsv('techkriti-teams.csv', rows.map(t => ({ Team: t.name, Event: eventTitle(t.event_slug), Leader: person.get(t.leader_id)?.full_name ?? '', Members: regs.filter(r => r.team_id === t.id).map(r => person.get(r.user_id)?.participant_code ?? '').join('; ') })))}>Download teams CSV</Button></div>
+    <div className="grid gap-4 lg:grid-cols-2">{rows.map(t => {
+      const members = regs.filter(r => r.team_id === t.id);
+      const event = events3.find(e => e.slug === t.event_slug);
+      return <article key={t.id} className="rounded-lg border border-border bg-card p-5"><h2 className="font-display text-lg">{t.name}</h2><p className="mt-1 text-sm text-muted-foreground">{eventTitle(t.event_slug)} · {members.length} members</p><p className="mt-2 text-xs text-primary">Leader: {person.get(t.leader_id)?.full_name || '—'}{event?.minTeam ? ` · Minimum ${event.minTeam}` : ''}</p><ul className="mt-4 divide-y divide-border">{members.map(r => <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm"><span>{person.get(r.user_id)?.full_name || '—'}</span><span className="font-mono text-xs text-muted-foreground">{person.get(r.user_id)?.participant_code}</span></li>)}</ul></article>;
+    })}</div>
+    {!rows.length && <p className="py-8 text-center text-muted-foreground">No matching teams.</p>}
+  </div>;
+}
+
 function SettingsTab({ s, onChange }: { s: S; onChange: () => void }) {
   const [f, setF] = useState({ ...s, announcement: s.announcement ?? "" });
+  const [saving, setSaving] = useState(false);
   const save = async () => {
+    if (![f.fee_amount, f.team_fee, f.gaming_fee].every(n => Number.isSafeInteger(n) && n >= 0) || !Number.isSafeInteger(f.max_events) || f.max_events < 1) { toast.error('Enter whole, non-negative fees and a positive event limit.'); return; }
+    setSaving(true);
     const { error } = await supabase.from("settings").update({
       fee_amount: f.fee_amount, team_fee: f.team_fee, gaming_fee: f.gaming_fee, max_events: f.max_events, registrations_open: f.registrations_open,
       announcement: f.announcement || null, updated_at: new Date().toISOString(),
     }).eq("id", 1);
+    setSaving(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Settings saved");
     onChange();
   };
   return (
-    <div className="glass max-w-xl space-y-5 rounded-2xl p-6">
+    <div className="max-w-2xl space-y-6">
       <div className="flex items-center justify-between">
         <div><Label>Registrations open</Label><p className="text-xs text-muted-foreground">Turn off to stop new event sign-ups.</p></div>
         <Switch checked={f.registrations_open} onCheckedChange={(v) => setF({ ...f, registrations_open: v })} />
@@ -368,7 +441,7 @@ function SettingsTab({ s, onChange }: { s: S; onChange: () => void }) {
         <div><Label>Max events per person</Label><Input type="number" min={1} value={f.max_events} onChange={(e) => setF({ ...f, max_events: Number(e.target.value) || 1 })} /></div>
       </div>
       <div><Label>Announcement banner</Label><Textarea placeholder="Shown to participants on their dashboard" value={f.announcement} onChange={(e) => setF({ ...f, announcement: e.target.value })} /></div>
-      <Button onClick={save}>Save settings</Button>
+      <Button onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save settings'}</Button>
     </div>
   );
 }

@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Organiser sign-in uses a dedicated browser client/storage key and database role verification; participant sessions must not unlock the console.
+- Payments are confirmed against Razorpay's captured payment and original order, never the currently edited fee, so fee changes cannot alter payment records.

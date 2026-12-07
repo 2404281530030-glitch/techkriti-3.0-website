@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Calendar, Clock, LogOut, MapPin, Plus, Trash2, UserPlus, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { createFeeOrder, verifyFeePayment } from "@/lib/payments.functions";
+import { createFeeOrder, verifyFeePayment, syncFeePayment } from "@/lib/payments.functions";
 import { loadRazorpay } from "@/lib/csv";
 import { events3, eventBySlug } from "@/data/events3";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 type Participant = {
   user_id: string; participant_code: string; full_name: string; email: string; phone: string;
   college: string; branch: string; year: string; payment_status: string; amount_paid: number;
+  razorpay_order_id: string | null;
 };
 type Reg = { id: string; event_slug: string; team_id: string | null };
 type Team = { id: string; name: string; event_slug: string; leader_id: string };
@@ -223,7 +224,7 @@ function ProfileEditor({ me, onDone, compact }: { me: Participant; onDone: () =>
 }
 
 function ProfileAndPay({ me, settings, profileDone, onDone }: {
-  me: Participant; settings: { fee_amount: number; registrations_open: boolean }; profileDone: boolean; onDone: () => void;
+  me: Participant; settings: { fee_amount: number; max_events: number; registrations_open: boolean }; profileDone: boolean; onDone: () => void;
 }) {
   const createOrder = useServerFn(createFeeOrder);
   const verify = useServerFn(verifyFeePayment);
@@ -285,7 +286,7 @@ function ProfileAndPay({ me, settings, profileDone, onDone }: {
       <div className={`glass rounded-2xl p-6 ${profileDone ? "" : "opacity-60"}`}>
         <h2 className="font-display text-lg font-bold">2. Pay registration fee</h2>
         <p className="mt-2 text-muted-foreground">
-          ₹{settings.fee_amount} — one-time fee, covers up to 4 events. Pay via UPI, card or netbanking.
+          ₹{settings.fee_amount} — one-time fee, covers up to {settings.max_events} events. Pay via UPI, card or netbanking.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button variant="hero" size="lg" disabled={!profileDone || busy || !settings.registrations_open} onClick={pay}>
@@ -298,6 +299,7 @@ function ProfileAndPay({ me, settings, profileDone, onDone }: {
           )}
         </div>
         <p className="mt-3 text-xs text-muted-foreground">Secured by Razorpay. If money was deducted but status didn't update, tap "Refresh status".</p>
+        {me.razorpay_order_id && <p className="mt-2 text-xs text-muted-foreground">An existing checkout retains its original fee. Confirm the amount shown by Razorpay before paying.</p>}
         {!profileDone && <p className="mt-2 text-xs text-muted-foreground">Save your details first.</p>}
         {!settings.registrations_open && <p className="mt-2 text-xs text-warning">Registrations are closed.</p>}
       </div>

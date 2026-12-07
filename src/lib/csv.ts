@@ -1,6 +1,7 @@
 export function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
-  if (!rows.length) return;
-  const headers = Object.keys(rows[0]!);
+  const first = rows[0];
+  if (!first) return;
+  const headers = Object.keys(first);
   const esc = (v: unknown) => {
     let s = v == null ? "" : String(v);
     if (/^[=+\-@]/.test(s)) s = "'" + s; // prevent spreadsheet formula injection
