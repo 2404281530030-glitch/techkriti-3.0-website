@@ -9,7 +9,14 @@
 - [ ] Other polish features
 
 ## Current request
-- [ ] Separate organiser login without public admin links
-- [ ] Professional admin console with participant, payment, event and team tools
-- [ ] Verify general registration checkout and payment recovery
+- [x] Separate organiser login without public admin links
+- [x] Professional admin console with participant, payment, event and team tools
+- [x] Verify general registration checkout and payment recovery
 - [ ] Team/gaming payment — waiting for fee replacement vs additional-charge decision
+
+## New request
+- [ ] Move event date to 19 Feb 2027 and correct schedule dates/times
+- [ ] Show the event count as 15+; reconcile the 19 currently listed items with the requested total of 17
+- [ ] Improve registration/payment and participant dashboard reliability
+- [ ] Explain or improve password-strength feedback without weakening account security
+- [ ] Refine event detail presentation
