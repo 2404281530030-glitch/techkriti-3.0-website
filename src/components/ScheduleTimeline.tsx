@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarDays, Clock3, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { day1Schedule, day2Schedule } from '@/data/schedule.js';
+import { day1Schedule, day2Schedule } from '@/data/schedule';
 import { eventDayDate } from '@/data/events3';
 
 export default function ScheduleTimeline() {
