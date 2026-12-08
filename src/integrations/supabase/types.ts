@@ -22,6 +22,7 @@ export type Database = {
           team_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_slug: string
@@ -65,6 +66,7 @@ export type Database = {
           user_id: string
           year: string
         }
+        ComputedFields: never
         Insert: {
           amount_paid?: number
           branch?: string
@@ -114,6 +116,7 @@ export type Database = {
           team_fee: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           announcement?: string | null
           fee_amount?: number
@@ -144,6 +147,7 @@ export type Database = {
           status: string
           team_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -176,6 +180,7 @@ export type Database = {
           leader_id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_slug: string
@@ -198,6 +203,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -245,7 +251,7 @@ export type Database = {
         }[]
       }
       my_invites: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           event_slug: string
           invite_id: string
