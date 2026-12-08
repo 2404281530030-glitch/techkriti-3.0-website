@@ -26,7 +26,7 @@ export function Hero3() {
       <div className="relative z-10 mx-auto max-w-5xl px-5 pt-24 text-center">
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
           className="section-eyebrow">
-          Kashi Institute of Technology · Varanasi · 27–28 Nov 2026
+          Kashi Institute of Technology · Varanasi · 19–20 February 2027
         </motion.p>
         <motion.img
           src={logo.url} alt="Techkriti 3.0 logo — Innovate, Compete, Create, Connect"
@@ -42,7 +42,7 @@ export function Hero3() {
         </motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}
           className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-          20+ competitions, a 24-hour hackathon, tech exhibition and startup expo. One pass, up to four events.
+          15+ competitions, a 24-hour hackathon, tech exhibition and startup expo. One pass, up to four events.
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
           className="mt-8 flex flex-wrap justify-center gap-3">

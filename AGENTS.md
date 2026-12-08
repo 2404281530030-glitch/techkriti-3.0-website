@@ -11,3 +11,4 @@
 
 - Organiser sign-in uses a dedicated browser client/storage key and database role verification; participant sessions must not unlock the console.
 - Payments are confirmed against Razorpay's captured payment and original order, never the currently edited fee, so fee changes cannot alter payment records.
+- Shared event schedule data drives both home and schedule pages; keep event day/date presentation consistent to avoid diverging calendars.

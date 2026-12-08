@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import ScheduleSection from "../components/ScheduleSection.jsx";
+import ScheduleTimeline from "../components/ScheduleTimeline";
 
 export const Route = createFileRoute("/schedule")({
   head: () => ({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/schedule")({
   }),
   component: () => (
     <div className="pt-20">
-      <ScheduleSection />
+      <ScheduleTimeline />
     </div>
   ),
 });

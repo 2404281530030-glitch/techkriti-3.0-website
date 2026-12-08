@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import { Calendar, Clock, MapPin, Users, ArrowLeft } from 'lucide-react';
-import { eventBySlug } from '../data/events3';
+import { eventBySlug, eventDayDate } from '../data/events3';
 import { Button } from '../components/ui/button';
 
 function EventDetailPage() {
@@ -18,7 +18,7 @@ function EventDetailPage() {
   }
 
   const facts = [
-    { icon: Calendar, label: 'Day', value: `Day ${event.day}` },
+    { icon: Calendar, label: 'Date', value: eventDayDate(event.day) },
     { icon: Clock, label: 'Time', value: event.time },
     { icon: MapPin, label: 'Venue', value: event.venue },
     { icon: Users, label: 'Format', value: event.team ? `Team (${event.minTeam ? event.minTeam + '–' : 'up to '}${event.maxTeam})` : 'Individual' },

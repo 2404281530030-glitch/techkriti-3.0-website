@@ -3,14 +3,14 @@ import { Link } from '@tanstack/react-router';
 import { Hero3 } from '../components/Hero3';
 import { EventTile } from '../components/EventTile';
 import AboutSection from '../components/AboutSection.jsx';
-import ScheduleSection from '../components/ScheduleSection.jsx';
+import ScheduleTimeline from '../components/ScheduleTimeline';
 import GallerySection from '../components/GallerySection.jsx';
 import { Slide } from '../components/Reveal.jsx';
 import { events3 } from '../data/events3';
 import { Button } from '../components/ui/button';
 
 const stats = [
-  { n: '20+', l: 'Competitions' },
+  { n: '15+', l: 'Competitions' },
   { n: '24h', l: 'Hackathon' },
   { n: '6', l: 'Departments' },
   { n: '2', l: 'Days' },
@@ -51,7 +51,7 @@ function HomePage() {
         </div>
       </section>
 
-      <ScheduleSection />
+      <ScheduleTimeline />
       <GallerySection />
 
       <section className="mx-auto max-w-5xl px-5 py-10">

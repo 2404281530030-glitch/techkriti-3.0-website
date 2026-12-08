@@ -105,4 +105,6 @@ export const ceremonies = [
   { day: 2 as const, time: "02:00 PM – 04:00 PM", title: "Closing Ceremony & Prize Distribution", venue: "Main Stage" },
 ];
 
-export const FEST_START = "2026-11-27T09:00:00+05:30";
+export const FEST_START = "2027-02-19T09:00:00+05:30";
+export const FEST_DATES = { 1: "19 February 2027", 2: "20 February 2027" } as const;
+export const eventDayDate = (day: 1 | 2) => FEST_DATES[day];
