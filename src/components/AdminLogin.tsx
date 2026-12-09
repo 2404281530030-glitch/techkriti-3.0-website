@@ -5,7 +5,6 @@ import { adminClient } from '@/lib/admin-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import logo from '@/assets/techkriti-logo.png.asset.json';
 
 export function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {
   const [email, setEmail] = useState('');
@@ -31,7 +30,7 @@ export function AdminLogin({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12">
       <form onSubmit={submit} className="w-full max-w-sm space-y-6">
-        <img src={logo.url} alt="Techkriti 3.0" className="mx-auto h-24 w-24 rounded-full object-contain" />
+        <img src="/techkriti-logo.png" alt="Techkriti 3.0" className="mx-auto h-24 w-24 rounded-full object-contain" />
         <div className="text-center">
           <p className="section-eyebrow">Techkriti 3.0</p>
           <h1 className="font-display mt-3 text-2xl">Organiser sign in</h1>

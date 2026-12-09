@@ -176,7 +176,7 @@ function IdCard({ me, paid }: { me: Participant; paid: boolean }) {
   return (
     <div className="glass glow relative overflow-hidden rounded-2xl p-6">
       <div className="bg-gradient-brand absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-30 blur-2xl" />
-      <img src="/logo.png" alt="" className="h-10" />
+      <img src="/techkriti-logo.png" alt="Techkriti 3.0" className="h-10 w-10 rounded-full object-contain" />
       <p className="mt-6 text-xs uppercase tracking-widest text-muted-foreground">Participant ID</p>
       <p className="font-display text-gradient text-3xl font-black">{me.participant_code}</p>
       <p className="mt-4 font-semibold">{me.full_name || "—"}</p>

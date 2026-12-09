@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="relative z-10 mt-24 border-t">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
-          <img src="/logo.png" alt="Techkriti" className="h-14 w-auto" />
+          <img src="/techkriti-logo.png" alt="Techkriti" className="h-14 w-14 rounded-full object-contain" />
           <p className="mt-4 max-w-md text-sm text-muted-foreground">
             The annual technical extravaganza of Kashi Institute of Technology, Varanasi — two days of innovation,
             competition and creation.
