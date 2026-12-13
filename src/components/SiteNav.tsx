@@ -45,8 +45,14 @@ export function SiteNav() {
     >
       <nav className="mx-auto flex h-20 max-w-7xl items-center gap-6 px-5">
         <Link to="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-          <img src="/techkriti-logo.png" alt="Techkriti 3.0" className="h-12 w-12 rounded-full object-contain ring-1 ring-primary/40" />
-          <span className="font-display hidden rounded border border-primary/40 px-1.5 py-0.5 text-xs text-primary sm:inline">3.0</span>
+          <img
+            src="/techkriti-logo.png"
+            alt="Techkriti 3.0"
+            className="h-12 w-12 rounded-full object-contain ring-1 ring-primary/40"
+          />
+          <span className="font-display hidden rounded border border-primary/40 px-1.5 py-0.5 text-xs text-primary sm:inline">
+            3.0
+          </span>
         </Link>
         <div className="ml-auto hidden items-center gap-7 md:flex">
           {links.map((l) => (
@@ -63,7 +69,9 @@ export function SiteNav() {
             <Link to={user ? "/dashboard" : "/register"}>{user ? "My Dashboard" : "Register"}</Link>
           </Button>
           {user && (
-            <Button variant="ghost" size="sm" onClick={signOut} aria-label="Log out"><LogOut className="h-4 w-4" /> Log out</Button>
+            <Button variant="ghost" size="sm" onClick={signOut} aria-label="Log out">
+              <LogOut className="h-4 w-4" /> Log out
+            </Button>
           )}
         </div>
         <button className="ml-auto md:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
@@ -73,7 +81,12 @@ export function SiteNav() {
       {open && (
         <div className="flex flex-col gap-1 px-5 pb-6 md:hidden">
           {links.map((l) => (
-            <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-lg hover:bg-secondary">
+            <Link
+              key={l.to}
+              to={l.to}
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-3 text-lg hover:bg-secondary"
+            >
               {l.label}
             </Link>
           ))}
@@ -83,7 +96,9 @@ export function SiteNav() {
             </Link>
           </Button>
           {user && (
-            <Button variant="outline" className="mt-2 h-12 rounded-full" onClick={signOut}><LogOut className="h-4 w-4" /> Log out</Button>
+            <Button variant="outline" className="mt-2 h-12 rounded-full" onClick={signOut}>
+              <LogOut className="h-4 w-4" /> Log out
+            </Button>
           )}
         </div>
       )}
