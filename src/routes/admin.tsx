@@ -5,6 +5,8 @@ import { adminClient as supabase } from "@/lib/admin-client";
 import { AdminLogin } from "@/components/AdminLogin";
 import { AdminAwards } from "@/components/AdminAwards";
 import { AdminStaffAccess } from "@/components/AdminStaffAccess";
+import { AdminEventCapacity } from "@/components/AdminEventCapacity";
+import { AdminVoting } from "@/components/AdminVoting";
 import { LayoutDashboard, Users, CreditCard, CalendarDays, UsersRound, Settings2, RefreshCw, LogOut } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { events3 } from "@/data/events3";
@@ -68,6 +70,8 @@ const sections = [
   { value: 'payments', label: 'Payments', icon: CreditCard },
   { value: 'events', label: 'Events', icon: CalendarDays },
   { value: 'teams', label: 'Teams', icon: UsersRound },
+  { value: 'voting', label: 'Voting', icon: Users },
+  { value: 'capacity', label: 'Capacity', icon: CalendarDays },
   { value: 'awards', label: 'Prizes', icon: CalendarDays },
   { value: 'staff', label: 'Staff', icon: Users },
   { value: 'settings', label: 'Settings', icon: Settings2 },
@@ -122,6 +126,8 @@ function AdminPage({ email, onSignOut }: { email: string; onSignOut: () => void 
         <TabsContent value="payments"><PaymentsTab people={people} /></TabsContent>
         <TabsContent value="events"><EventsTab people={people} regs={regs} teams={teams} onChange={load} /></TabsContent>
         <TabsContent value="teams"><TeamsTab people={people} regs={regs} teams={teams} /></TabsContent>
+        <TabsContent value="voting"><AdminVoting /></TabsContent>
+        <TabsContent value="capacity"><AdminEventCapacity /></TabsContent>
         <TabsContent value="staff"><AdminStaffAccess /></TabsContent>
         <TabsContent value="awards"><AdminAwards /></TabsContent>
         <TabsContent value="settings">{settings && <SettingsTab s={settings} onChange={load} />}</TabsContent>

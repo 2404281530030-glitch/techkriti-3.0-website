@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      festival_elections: {
+        Row: { id: string; title: string; opens_at: string; closes_at: string; enabled: boolean; publish_results: boolean }
+        Insert: { id?: string; title: string; opens_at: string; closes_at: string; enabled?: boolean; publish_results?: boolean }
+        Update: { title?: string; opens_at?: string; closes_at?: string; enabled?: boolean; publish_results?: boolean }
+        Relationships: []
+      }
+      festival_election_options: {
+        Row: { id: string; election_id: string; label: string }
+        Insert: { id?: string; election_id: string; label: string }
+        Update: { election_id?: string; label?: string }
+        Relationships: []
+      }
+      event_booking_rules: {
+        Row: { event_slug: string; capacity: number; enabled: boolean; open_at: string | null; close_at: string | null; updated_at: string }
+        Insert: { event_slug: string; capacity: number; enabled?: boolean; open_at?: string | null; close_at?: string | null; updated_at?: string }
+        Update: { event_slug?: string; capacity?: number; enabled?: boolean; open_at?: string | null; close_at?: string | null; updated_at?: string }
+        Relationships: []
+      }
       event_awards: {
         Row: { id: string; event_slug: string; rank: number; award_details: string; cash_inr: number; cash_exception: boolean; published_at: string | null; updated_at: string }
         Insert: { id?: string; event_slug: string; rank: number; award_details?: string; cash_inr?: number; cash_exception?: boolean; published_at?: string | null; updated_at?: string }
@@ -230,6 +248,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_festival_ballots: { Args: never; Returns: Json }
+      cast_festival_vote: { Args: { election: string; selection: string }; Returns: boolean }
+      enroll_festival_voter: { Args: { election: string; participant_code: string; enrollment_code: string }; Returns: undefined }
       record_verified_gateway_payment: { Args: { event_id: string; order_id: string; payment_id: string; amount_paise: number }; Returns: string }
       my_academic_scope: { Args: never; Returns: Json }
       my_coordinator_sessions: { Args: never; Returns: Json }

@@ -17,6 +17,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as VoteRouteImport } from './routes/vote'
 import { Route as AuthenticatedAcademicRouteImport } from './routes/_authenticated/academic'
 import { Route as AuthenticatedCoordinatorRouteImport } from './routes/_authenticated/coordinator'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -64,6 +65,11 @@ const ScheduleRoute = ScheduleRouteImport.update({
   path: '/schedule',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VoteRoute = VoteRouteImport.update({
+  id: '/vote',
+  path: '/vote',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAcademicRoute = AuthenticatedAcademicRouteImport.update({
   id: '/academic',
   path: '/academic',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/register': typeof RegisterRoute
   '/schedule': typeof ScheduleRoute
+  '/vote': typeof VoteRoute
   '/academic': typeof AuthenticatedAcademicRoute
   '/coordinator': typeof AuthenticatedCoordinatorRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/gallery': typeof GalleryRoute
   '/register': typeof RegisterRoute
   '/schedule': typeof ScheduleRoute
+  '/vote': typeof VoteRoute
   '/academic': typeof AuthenticatedAcademicRoute
   '/coordinator': typeof AuthenticatedCoordinatorRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/register': typeof RegisterRoute
   '/schedule': typeof ScheduleRoute
+  '/vote': typeof VoteRoute
   '/_authenticated/academic': typeof AuthenticatedAcademicRoute
   '/_authenticated/coordinator': typeof AuthenticatedCoordinatorRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/register'
     | '/schedule'
+    | '/vote'
     | '/academic'
     | '/coordinator'
     | '/dashboard'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/register'
     | '/schedule'
+    | '/vote'
     | '/academic'
     | '/coordinator'
     | '/dashboard'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/register'
     | '/schedule'
+    | '/vote'
     | '/_authenticated/academic'
     | '/_authenticated/coordinator'
     | '/_authenticated/dashboard'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   GalleryRoute: typeof GalleryRoute
   RegisterRoute: typeof RegisterRoute
   ScheduleRoute: typeof ScheduleRoute
+  VoteRoute: typeof VoteRoute
   EventsEventSlugRoute: typeof EventsEventSlugRoute
   EventsIndexRoute: typeof EventsIndexRoute
   ApiRazorpayWebhookRoute: typeof ApiRazorpayWebhookRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/schedule'
       fullPath: '/schedule'
       preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vote': {
+      id: '/vote'
+      path: '/vote'
+      fullPath: '/vote'
+      preLoaderRoute: typeof VoteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/academic': {
@@ -353,6 +373,7 @@ const rootRouteChildren: RootRouteChildren = {
   GalleryRoute: GalleryRoute,
   RegisterRoute: RegisterRoute,
   ScheduleRoute: ScheduleRoute,
+  VoteRoute: VoteRoute,
   EventsEventSlugRoute: EventsEventSlugRoute,
   EventsIndexRoute: EventsIndexRoute,
   ApiRazorpayWebhookRoute: ApiRazorpayWebhookRoute,
