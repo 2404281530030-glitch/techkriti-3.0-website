@@ -71,6 +71,13 @@
       "when": 1797264007000,
       "tag": "0009_voting",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797264008000,
+      "tag": "0010_checkout_reservation_foundation",
+      "breakpoints": true
     }
   ]
 }

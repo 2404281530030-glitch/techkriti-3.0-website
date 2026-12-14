@@ -10,3 +10,7 @@ This project retains the existing TanStack Start/Vite application. Preview and p
 6. Only after verifying the intended production project and preview checks, back up production data and apply the new migrations there. Keep test and live Razorpay keys, account redirects and databases isolated.
 
 Provider docs: [TanStack Start hosting](https://tanstack.com/start/latest/docs/framework/react/guide/hosting), [Nitro on Vercel](https://nitro.build/deploy/providers/vercel).
+
+## Pending checkout integration
+
+0010 adds a service-only, time-bound seat reservation database layer. It does not alter real checkout yet. Before launch, bind each payment attempt to its reserved event set and amount, reconcile delayed captures after expiry without consuming another participant’s seat, and run verified end-to-end Razorpay test-mode checkout. Do not enable production checkout based on the isolated SQL tests alone.
