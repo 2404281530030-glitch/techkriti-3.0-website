@@ -15,6 +15,48 @@
       "when": 1790820726764,
       "tag": "0001_settings_extra_fees",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797264000000,
+      "tag": "0002_general_pass_149",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797264001000,
+      "tag": "0003_registration_guardrails",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797264002000,
+      "tag": "0004_gate_admission",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797264003000,
+      "tag": "0005_event_awards",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797264004000,
+      "tag": "0006_staff_portals",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797264005000,
+      "tag": "0007_payment_webhook",
+      "breakpoints": true
     }
   ]
 }

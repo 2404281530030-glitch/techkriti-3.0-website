@@ -1,0 +1,12 @@
+# Techkriti 3.0 deployment
+
+This project retains the existing TanStack Start/Vite application. Preview and production must use separate Supabase projects and Razorpay environments.
+
+1. Install Node 24 and Bun, then run `bun install --frozen-lockfile` and `bun test`.
+2. For a local run, copy `.env.example` to a local `.env` and fill it with test values. Run `bun run dev`.
+3. Configure the Vercel Preview environment from `.env.example`; add only the public Supabase URL/publishable key to the VITE variables. Keep the Supabase service-role key and all Razorpay secrets server-side.
+4. Apply the Drizzle SQL migrations in sequence to the dedicated preview Supabase database, then verify public browsing, admin permissions and the test payment flow before any production migration. Migration 0002 sets the general pass to ₹149/up to three events without modifying existing orders or payments.
+5. Deploy from a review branch to Vercel Preview. For a local production-format packaging check without deployment, use `NITRO_PRESET=vercel bun run build` in a POSIX shell.
+6. Only after verifying the intended production project and preview checks, back up production data and apply the new migrations there. Keep test and live Razorpay keys, account redirects and databases isolated.
+
+Provider docs: [TanStack Start hosting](https://tanstack.com/start/latest/docs/framework/react/guide/hosting), [Nitro on Vercel](https://nitro.build/deploy/providers/vercel).

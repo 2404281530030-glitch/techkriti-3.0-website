@@ -3,6 +3,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { Calendar, Clock, MapPin, Users, ArrowLeft } from 'lucide-react';
 import { eventBySlug, eventDayDate } from '../data/events3';
 import { Button } from '../components/ui/button';
+import { PublishedPrizes } from '../components/PublishedPrizes';
 
 function EventDetailPage() {
   const { eventSlug } = useParams({ strict: false });
@@ -22,7 +23,6 @@ function EventDetailPage() {
     { icon: Clock, label: 'Time', value: event.time },
     { icon: MapPin, label: 'Venue', value: event.venue },
     { icon: Users, label: 'Format', value: event.team ? `Team (${event.minTeam ? event.minTeam + '–' : 'up to '}${event.maxTeam})` : 'Individual' },
-    ...(event.prize ? [{ icon: Users, label: 'Prize', value: event.prize }] : []),
   ];
 
   return (
@@ -48,6 +48,7 @@ function EventDetailPage() {
             </div>
           ))}
         </div>
+        <PublishedPrizes slug={event.slug} />
         <div className="glass mt-8 rounded-2xl p-8">
           <h2 className="font-display text-xl font-bold text-primary">About this event</h2>
           <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{event.brief}</p>

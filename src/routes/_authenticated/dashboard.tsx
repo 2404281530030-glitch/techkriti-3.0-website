@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { GatePass } from "@/components/GatePass";
+import { PublishedPrizes } from "@/components/PublishedPrizes";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -41,6 +43,8 @@ type Participant = {
   year: string;
   payment_status: string;
   amount_paid: number;
+  paid_at: string | null;
+  razorpay_payment_id: string | null;
   razorpay_order_id: string | null;
 };
 type Reg = { id: string; event_slug: string; team_id: string | null };
@@ -74,8 +78,9 @@ function Dashboard() {
   const [invites, setInvites] = useState<Invite[]>([]);
   const [settings, setSettings] = useState({
     fee_amount: 0,
-    max_events: 4,
-    registrations_open: true,
+    max_events: 3,
+    registrations_open: false,
+    gate_open: false,
     announcement: null as string | null,
   });
   const [loading, setLoading] = useState(true);
@@ -160,6 +165,25 @@ function Dashboard() {
           )}
         </div>
       </div>
+
+      {paid && settings.gate_open && <GatePass />}
+      {paid && me.razorpay_payment_id && me.paid_at && me.amount_paid > 0 && (
+        <PaymentReceipt participant={me} />
+      )}
+
+      {paid && regs.length > 0 && (
+        <section className="mt-8" aria-labelledby="dashboard-prizes">
+          <h2 id="dashboard-prizes" className="font-display text-xl font-bold">Your events’ prizes</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {regs.map((reg) => (
+              <article key={reg.id} className="glass rounded-lg p-4">
+                <h3 className="font-semibold">{eventBySlug(reg.event_slug)?.title ?? reg.event_slug}</h3>
+                <PublishedPrizes slug={reg.event_slug} compact />
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {invites.length > 0 && (
         <section className="mt-10">
@@ -473,6 +497,73 @@ function ProfileAndPay({
         )}
       </div>
     </div>
+  );
+}
+
+function PaymentReceipt({ participant }: { participant: Participant }) {
+  const paidAt = new Date(participant.paid_at ?? "");
+  if (!Number.isFinite(paidAt.getTime())) return null;
+  const formattedAmount = new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+  }).format(participant.amount_paid);
+  const lines: Array<[string, string]> = [
+    ["Participant", participant.full_name],
+    ["Participant ID", participant.participant_code],
+    ["Payment reference", participant.razorpay_payment_id ?? ""],
+    [
+      "Paid on",
+      new Intl.DateTimeFormat("en-IN", {
+        dateStyle: "long",
+        timeStyle: "short",
+        timeZone: "Asia/Kolkata",
+      }).format(paidAt) + " IST",
+    ],
+    ["Amount paid", formattedAmount],
+  ];
+
+  function printReceipt() {
+    const popup = window.open("", "_blank", "width=720,height=700");
+    if (!popup) {
+      toast.error("Allow pop-ups for this site to print or save your receipt.");
+      return;
+    }
+    popup.opener = null;
+    const doc = popup.document;
+    doc.title = `Techkriti Receipt - ${participant.participant_code}`;
+    const style = doc.createElement("style");
+    style.textContent =
+      "body{font:16px system-ui;color:#1f241c;margin:3rem}h1{margin:0}p{margin:.8rem 0}dt{font-weight:700}dd{margin:0 0 .8rem}footer{margin-top:2rem;color:#50594b}@page{margin:18mm}";
+    doc.head.append(style);
+    const heading = doc.createElement("h1");
+    heading.textContent = "Techkriti 3.0 · Payment receipt";
+    const institute = doc.createElement("p");
+    institute.textContent = "Kashi Institute of Technology, Varanasi";
+    const details = doc.createElement("dl");
+    for (const [label, value] of lines) {
+      const term = doc.createElement("dt");
+      const detail = doc.createElement("dd");
+      term.textContent = label;
+      detail.textContent = value;
+      details.append(term, detail);
+    }
+    const note = doc.createElement("footer");
+    note.textContent = "This receipt confirms payment only. It is not a festival entry pass.";
+    doc.body.append(heading, institute, details, note);
+    popup.focus();
+    popup.print();
+  }
+
+  return (
+    <section className="glass mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
+      <div>
+        <h2 className="font-display text-lg font-bold">Payment receipt</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Confirmed payment · {formattedAmount}</p>
+      </div>
+      <Button variant="outline" onClick={printReceipt}>
+        Print or save as PDF
+      </Button>
+    </section>
   );
 }
 

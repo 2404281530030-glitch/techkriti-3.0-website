@@ -6,7 +6,14 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+const isReviewBuild =
+  process.env['TECHKRITI_REVIEW_ONLY'] === "true" ||
+  (process.env['VERCEL_GIT_COMMIT_REF'] ?? "").startsWith("techkriti-review-");
+
 export default defineConfig({
+  vite: {
+    define: { "import.meta.env.VITE_TECHKRITI_REVIEW_ONLY": JSON.stringify(isReviewBuild ? "true" : "false") },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

@@ -11,7 +11,7 @@ function EventsPage() {
       <p className="section-eyebrow">Techकृति 3.0</p>
       <h1 className="font-display mt-2 text-4xl font-bold md:text-5xl">Events & Competitions</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
-        Events are open across departments — join any event you like, up to four per participant.
+        Explore events across departments and check each event’s eligibility before registering.
       </p>
       <div className="mt-8 flex flex-wrap gap-2">
         {['All', ...DEPARTMENTS].map((d) => (

@@ -30,3 +30,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local service credentials (commit the template only)
+.env
+.env.*
+!.env.example
+.vercel/

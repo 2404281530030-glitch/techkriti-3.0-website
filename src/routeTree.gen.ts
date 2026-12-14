@@ -17,9 +17,13 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as AuthenticatedAcademicRouteImport } from './routes/_authenticated/academic'
+import { Route as AuthenticatedCoordinatorRouteImport } from './routes/_authenticated/coordinator'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedGateRouteImport } from './routes/_authenticated/gate'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsEventSlugRouteImport } from './routes/events.$eventSlug'
+import { Route as ApiRazorpayWebhookRouteImport } from './routes/api/razorpay/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -60,9 +64,25 @@ const ScheduleRoute = ScheduleRouteImport.update({
   path: '/schedule',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAcademicRoute = AuthenticatedAcademicRouteImport.update({
+  id: '/academic',
+  path: '/academic',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCoordinatorRoute =
+  AuthenticatedCoordinatorRouteImport.update({
+    id: '/coordinator',
+    path: '/coordinator',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGateRoute = AuthenticatedGateRouteImport.update({
+  id: '/gate',
+  path: '/gate',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const EventsIndexRoute = EventsIndexRouteImport.update({
@@ -75,6 +95,11 @@ const EventsEventSlugRoute = EventsEventSlugRouteImport.update({
   path: '/events/$eventSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRazorpayWebhookRoute = ApiRazorpayWebhookRouteImport.update({
+  id: '/api/razorpay/webhook',
+  path: '/api/razorpay/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -84,9 +109,13 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/register': typeof RegisterRoute
   '/schedule': typeof ScheduleRoute
+  '/academic': typeof AuthenticatedAcademicRoute
+  '/coordinator': typeof AuthenticatedCoordinatorRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/gate': typeof AuthenticatedGateRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
   '/events/': typeof EventsIndexRoute
+  '/api/razorpay/webhook': typeof ApiRazorpayWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -96,9 +125,13 @@ export interface FileRoutesByTo {
   '/gallery': typeof GalleryRoute
   '/register': typeof RegisterRoute
   '/schedule': typeof ScheduleRoute
+  '/academic': typeof AuthenticatedAcademicRoute
+  '/coordinator': typeof AuthenticatedCoordinatorRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/gate': typeof AuthenticatedGateRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
   '/events': typeof EventsIndexRoute
+  '/api/razorpay/webhook': typeof ApiRazorpayWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -110,9 +143,13 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/register': typeof RegisterRoute
   '/schedule': typeof ScheduleRoute
+  '/_authenticated/academic': typeof AuthenticatedAcademicRoute
+  '/_authenticated/coordinator': typeof AuthenticatedCoordinatorRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/gate': typeof AuthenticatedGateRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
   '/events/': typeof EventsIndexRoute
+  '/api/razorpay/webhook': typeof ApiRazorpayWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -124,9 +161,13 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/register'
     | '/schedule'
+    | '/academic'
+    | '/coordinator'
     | '/dashboard'
+    | '/gate'
     | '/events/$eventSlug'
     | '/events/'
+    | '/api/razorpay/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -136,9 +177,13 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/register'
     | '/schedule'
+    | '/academic'
+    | '/coordinator'
     | '/dashboard'
+    | '/gate'
     | '/events/$eventSlug'
     | '/events'
+    | '/api/razorpay/webhook'
   id:
     | '__root__'
     | '/'
@@ -149,9 +194,13 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/register'
     | '/schedule'
+    | '/_authenticated/academic'
+    | '/_authenticated/coordinator'
     | '/_authenticated/dashboard'
+    | '/_authenticated/gate'
     | '/events/$eventSlug'
     | '/events/'
+    | '/api/razorpay/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,6 +214,7 @@ export interface RootRouteChildren {
   ScheduleRoute: typeof ScheduleRoute
   EventsEventSlugRoute: typeof EventsEventSlugRoute
   EventsIndexRoute: typeof EventsIndexRoute
+  ApiRazorpayWebhookRoute: typeof ApiRazorpayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -225,11 +275,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScheduleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/academic': {
+      id: '/_authenticated/academic'
+      path: '/academic'
+      fullPath: '/academic'
+      preLoaderRoute: typeof AuthenticatedAcademicRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/coordinator': {
+      id: '/_authenticated/coordinator'
+      path: '/coordinator'
+      fullPath: '/coordinator'
+      preLoaderRoute: typeof AuthenticatedCoordinatorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gate': {
+      id: '/_authenticated/gate'
+      path: '/gate'
+      fullPath: '/gate'
+      preLoaderRoute: typeof AuthenticatedGateRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/events/': {
@@ -246,15 +317,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsEventSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/razorpay/webhook': {
+      id: '/api/razorpay/webhook'
+      path: '/api/razorpay/webhook'
+      fullPath: '/api/razorpay/webhook'
+      preLoaderRoute: typeof ApiRazorpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAcademicRoute: typeof AuthenticatedAcademicRoute
+  AuthenticatedCoordinatorRoute: typeof AuthenticatedCoordinatorRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedGateRoute: typeof AuthenticatedGateRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAcademicRoute: AuthenticatedAcademicRoute,
+  AuthenticatedCoordinatorRoute: AuthenticatedCoordinatorRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedGateRoute: AuthenticatedGateRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -271,6 +355,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScheduleRoute: ScheduleRoute,
   EventsEventSlugRoute: EventsEventSlugRoute,
   EventsIndexRoute: EventsIndexRoute,
+  ApiRazorpayWebhookRoute: ApiRazorpayWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

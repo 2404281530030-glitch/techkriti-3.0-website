@@ -15,3 +15,10 @@ test('another order or currency cannot unlock registration', () => {
   expect(isConfirmedPayment({ ...payment, order_id: 'order_other' }, order)).toBe(false);
   expect(isConfirmedPayment({ ...payment, currency: 'USD' }, order)).toBe(false);
 });
+test('the confirmed ₹149 pass validates without repricing older captured orders', () => {
+  const current = { ...order, id: 'order_149', amount: 14900, amount_paid: 14900 };
+  const captured = { ...payment, order_id: current.id, amount: 14900 };
+  expect(isConfirmedPayment(captured, current)).toBe(true);
+  expect(isConfirmedPayment({ ...captured, amount: 9900 }, current)).toBe(false);
+  expect(isConfirmedPayment(payment, order)).toBe(true);
+});

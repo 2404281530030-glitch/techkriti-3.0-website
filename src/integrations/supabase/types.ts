@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      event_awards: {
+        Row: { id: string; event_slug: string; rank: number; award_details: string; cash_inr: number; cash_exception: boolean; published_at: string | null; updated_at: string }
+        Insert: { id?: string; event_slug: string; rank: number; award_details?: string; cash_inr?: number; cash_exception?: boolean; published_at?: string | null; updated_at?: string }
+        Update: { id?: string; event_slug?: string; rank?: number; award_details?: string; cash_inr?: number; cash_exception?: boolean; published_at?: string | null; updated_at?: string }
+        Relationships: []
+      }
       event_registrations: {
         Row: {
           created_at: string
@@ -109,6 +115,7 @@ export type Database = {
         Row: {
           announcement: string | null
           fee_amount: number
+          gate_open: boolean
           gaming_fee: number
           id: number
           max_events: number
@@ -120,6 +127,7 @@ export type Database = {
         Insert: {
           announcement?: string | null
           fee_amount?: number
+          gate_open?: boolean
           gaming_fee?: number
           id?: number
           max_events?: number
@@ -130,6 +138,7 @@ export type Database = {
         Update: {
           announcement?: string | null
           fee_amount?: number
+          gate_open?: boolean
           gaming_fee?: number
           id?: number
           max_events?: number
@@ -221,6 +230,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      record_verified_gateway_payment: { Args: { event_id: string; order_id: string; payment_id: string; amount_paise: number }; Returns: string }
+      my_academic_scope: { Args: never; Returns: Json }
+      my_coordinator_sessions: { Args: never; Returns: Json }
+      mark_my_coordinator_attendance: { Args: { session: string; action: string }; Returns: boolean }
+      set_staff_access: { Args: { person_code: string; role_name: string; allow_access: boolean }; Returns: undefined }
+      set_academic_scope: { Args: { staff_code: string; record_code: string; allow_access: boolean }; Returns: undefined }
+      create_coordinator_session: { Args: { title: string; opens_at: string; closes_at: string; person_code: string }; Returns: string }
+      can_operate_gate: { Args: never; Returns: boolean }
+      issue_my_gate_token: { Args: never; Returns: Json }
+      admit_gate_token: { Args: { token: string }; Returns: Json }
+      record_gate_card: { Args: { admission_id: string }; Returns: boolean }
       check_can_join: {
         Args: { _event: string; _user: string }
         Returns: undefined

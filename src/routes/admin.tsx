@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { adminClient as supabase } from "@/lib/admin-client";
 import { AdminLogin } from "@/components/AdminLogin";
+import { AdminAwards } from "@/components/AdminAwards";
+import { AdminStaffAccess } from "@/components/AdminStaffAccess";
 import { LayoutDashboard, Users, CreditCard, CalendarDays, UsersRound, Settings2, RefreshCw, LogOut } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { events3 } from "@/data/events3";
@@ -66,6 +68,8 @@ const sections = [
   { value: 'payments', label: 'Payments', icon: CreditCard },
   { value: 'events', label: 'Events', icon: CalendarDays },
   { value: 'teams', label: 'Teams', icon: UsersRound },
+  { value: 'awards', label: 'Prizes', icon: CalendarDays },
+  { value: 'staff', label: 'Staff', icon: Users },
   { value: 'settings', label: 'Settings', icon: Settings2 },
 ];
 
@@ -118,6 +122,8 @@ function AdminPage({ email, onSignOut }: { email: string; onSignOut: () => void 
         <TabsContent value="payments"><PaymentsTab people={people} /></TabsContent>
         <TabsContent value="events"><EventsTab people={people} regs={regs} teams={teams} onChange={load} /></TabsContent>
         <TabsContent value="teams"><TeamsTab people={people} regs={regs} teams={teams} /></TabsContent>
+        <TabsContent value="staff"><AdminStaffAccess /></TabsContent>
+        <TabsContent value="awards"><AdminAwards /></TabsContent>
         <TabsContent value="settings">{settings && <SettingsTab s={settings} onChange={load} />}</TabsContent>
         </div>
       </main>
@@ -421,7 +427,7 @@ function SettingsTab({ s, onChange }: { s: S; onChange: () => void }) {
     setSaving(true);
     const { error } = await supabase.from("settings").update({
       fee_amount: f.fee_amount, team_fee: f.team_fee, gaming_fee: f.gaming_fee, max_events: f.max_events, registrations_open: f.registrations_open,
-      announcement: f.announcement || null, updated_at: new Date().toISOString(),
+      gate_open: f.gate_open, announcement: f.announcement || null, updated_at: new Date().toISOString(),
     }).eq("id", 1);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
@@ -433,6 +439,14 @@ function SettingsTab({ s, onChange }: { s: S; onChange: () => void }) {
       <div className="flex items-center justify-between">
         <div><Label>Registrations open</Label><p className="text-xs text-muted-foreground">Turn off to stop new event sign-ups.</p></div>
         <Switch checked={f.registrations_open} onCheckedChange={(v) => setF({ ...f, registrations_open: v })} />
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <Label htmlFor="gate-open">Festival gate open</Label>
+          <p className="text-xs text-muted-foreground">Paid participants can generate a single-use entry QR.</p>
+          <a href="/gate" className="text-sm underline">Open gate scanner</a>
+        </div>
+        <Switch id="gate-open" checked={f.gate_open} onCheckedChange={(v) => setF({ ...f, gate_open: v })} />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div><Label>General fee (₹ / person)</Label><Input type="number" min={0} value={f.fee_amount} onChange={(e) => setF({ ...f, fee_amount: Number(e.target.value) || 0 })} /></div>

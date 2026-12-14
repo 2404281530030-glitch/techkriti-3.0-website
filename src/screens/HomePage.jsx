@@ -60,7 +60,7 @@ function HomePage() {
           <div className="relative">
             <h2 className="font-display text-3xl font-bold md:text-4xl">One pass. Four events.</h2>
             <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-              Pay the registration fee once, get your participant ID, and pick up to four events — build your team right from your dashboard.
+              Pay the registration fee once, get your participant ID, and choose the events included in your pass — build your team right from your dashboard.
             </p>
             <Button asChild variant="hero" size="lg" className="mt-6"><Link to="/register">Get your pass</Link></Button>
           </div>

@@ -5,6 +5,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isConfirmedPayment, type GatewayOrder, type GatewayPayment } from './payment-validation';
 
 function keys() {
+  if (import.meta.env["VITE_TECHKRITI_REVIEW_ONLY"] === "true" ||
+      process.env["TECHKRITI_REVIEW_ONLY"] === "true" ||
+      (process.env["VERCEL_GIT_COMMIT_REF"] ?? "").startsWith("techkriti-review-"))
+    throw new Error("Checkout is disabled in the review environment.");
   const id = process.env["RAZORPAY_KEY_ID"];
   const secret = process.env["RAZORPAY_KEY_SECRET"];
   if (!id || !secret) throw new Error("Online payment is not configured yet. Please contact the organisers.");

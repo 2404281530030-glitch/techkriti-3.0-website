@@ -17,6 +17,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { useRouterState } from "@tanstack/react-router";
 import ParticleBackground from "../components/ParticleBackground.jsx";
 
+const review = import.meta.env["VITE_TECHKRITI_REVIEW_ONLY"] === "true";
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -81,6 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      ...(review ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Techकृति 3.0 | Kashi Institute of Technology" },
       { name: "description", content: "The annual technical festival of Kashi Institute of Technology, Varanasi." },
@@ -132,6 +135,9 @@ function RootComponent() {
       <div style={{ position: "relative", zIndex: 1 }}>
         {!isAdmin && <SiteNav />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {review && <div className="relative z-10 mx-auto w-fit max-w-[90%] rounded-lg bg-amber-950 px-4 py-2 text-center text-sm text-amber-100 top-24 mb-4">
+          Review build · Draft event details · Registration and payments are disabled
+        </div>}
         <Outlet />
       </div>
       {!isAdmin && <SiteFooter />}
