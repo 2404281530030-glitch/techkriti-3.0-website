@@ -3,16 +3,12 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isConfirmedPayment, type GatewayOrder, type GatewayPayment } from './payment-validation';
+import { razorpayConfig } from "./payment-config.server";
 
 function keys() {
-  if (import.meta.env["VITE_TECHKRITI_REVIEW_ONLY"] === "true" ||
-      process.env["TECHKRITI_REVIEW_ONLY"] === "true" ||
-      (process.env["VERCEL_GIT_COMMIT_REF"] ?? "").startsWith("techkriti-review-"))
-    throw new Error("Checkout is disabled in the review environment.");
-  const id = process.env["RAZORPAY_KEY_ID"];
-  const secret = process.env["RAZORPAY_KEY_SECRET"];
-  if (!id || !secret) throw new Error("Online payment is not configured yet. Please contact the organisers.");
-  return { id, secret };
+  const config = razorpayConfig(process.env, import.meta.env["VITE_TECHKRITI_REVIEW_ONLY"] === "true");
+  if (!config) throw new Error("Online payment is not available here. Please contact the organisers.");
+  return config;
 }
 
 export const createFeeOrder = createServerFn({ method: "POST" })
@@ -50,15 +46,31 @@ export const createFeeOrder = createServerFn({ method: "POST" })
       body: JSON.stringify({ amount: amount * 100, currency: "INR", receipt: me.participant_code, notes: { user_id: userId } }),
     });
     if (!res.ok) {
-      const body = await res.text();
-      console.error(`Razorpay order failed [${res.status}]: ${body}`);
+      console.error(`Razorpay order failed [${res.status}]`);
       throw new Error("Could not start payment. Please try again.");
     }
-    const order = (await res.json()) as { id: string; amount: number };
+    const order = (await res.json()) as GatewayOrder;
+    if (!/^order_[A-Za-z0-9]+$/.test(order.id) || order.amount !== amount * 100 || order.currency !== "INR")
+      throw new Error("Could not verify the checkout order. Please try again.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const saved = await supabaseAdmin.from("participants").update({ razorpay_order_id: order.id }).eq("user_id", userId);
+    // Parallel tabs can create remote orders, but only the winning order may
+    // be exposed to the participant. Never overwrite an established order ID.
+    const saved = await supabaseAdmin.from("participants")
+      .update({ razorpay_order_id: order.id }).eq("user_id", userId)
+      .is("razorpay_order_id", null).neq("payment_status", "paid")
+      .select("razorpay_order_id").maybeSingle();
     if (saved.error) throw new Error('Could not save the payment order. Please try again.');
+    if (!saved.data) {
+      const winner = await supabaseAdmin.from("participants")
+        .select("razorpay_order_id, payment_status").eq("user_id", userId).maybeSingle();
+      if (winner.data?.payment_status === "paid") throw new Error("Fee already paid");
+      if (winner.error || !winner.data?.razorpay_order_id)
+        throw new Error("Could not start payment. Please try again.");
+      const existing = await rzGet<GatewayOrder>(`/orders/${encodeURIComponent(winner.data.razorpay_order_id)}`);
+      if (existing.status === "paid") throw new Error("Payment received. Use Refresh status to confirm it.");
+      return { orderId: existing.id, amount: existing.amount, keyId: id, name: me.full_name, email: me.email, phone: me.phone };
+    }
 
     return { orderId: order.id, amount: order.amount, keyId: id, name: me.full_name, email: me.email, phone: me.phone };
   });
@@ -71,7 +83,7 @@ async function rzGet<T>(path: string): Promise<T> {
     headers: { Authorization: "Basic " + Buffer.from(`${id}:${secret}`).toString("base64") },
   });
   if (!res.ok) {
-    console.error(`Razorpay GET ${path} failed [${res.status}]: ${await res.text()}`);
+    console.error(`Razorpay verification request failed [${res.status}]`);
     throw new Error("Could not reach payment gateway. Please try again.");
   }
   return (await res.json()) as T;

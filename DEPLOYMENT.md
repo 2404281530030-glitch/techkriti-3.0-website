@@ -9,6 +9,8 @@ This project retains the existing TanStack Start/Vite application. Preview and p
 5. Deploy from a review branch to Vercel Preview. For a local production-format packaging check without deployment, use `NITRO_PRESET=vercel bun run build` in a POSIX shell.
 6. Only after verifying the intended production project and preview checks, back up production data and apply the new migrations there. Keep test and live Razorpay keys, account redirects and databases isolated.
 
+Set `RAZORPAY_MODE=test` with the test key pair for local development or a dedicated checkout staging deployment. Read-only review branches keep checkout and its webhook disabled even if keys are present. Set `RAZORPAY_MODE=live` and the live key pair only in the intended Vercel Production environment. Set a separate webhook signing secret per mode. Never reuse keys found in a shared ZIP; rotate them if the ZIP was distributed.
+
 Provider docs: [TanStack Start hosting](https://tanstack.com/start/latest/docs/framework/react/guide/hosting), [Nitro on Vercel](https://nitro.build/deploy/providers/vercel).
 
 ## Pending checkout integration

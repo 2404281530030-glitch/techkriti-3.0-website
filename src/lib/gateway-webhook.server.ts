@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { isConfirmedPayment, type GatewayOrder, type GatewayPayment } from "./payment-validation";
+import { razorpayConfig } from "./payment-config.server";
 
 export function verifyGatewaySignature(raw: Uint8Array, signature: string | null, secret: string) {
   if (!signature || !/^[0-9a-f]{64}$/i.test(signature) || !secret) return false;
@@ -33,15 +34,9 @@ async function readRaw(request: Request) {
 }
 
 export async function handleGatewayWebhook(request: Request) {
-  if (import.meta.env["VITE_TECHKRITI_REVIEW_ONLY"] === "true" ||
-      process.env["TECHKRITI_REVIEW_ONLY"] === "true" ||
-      (process.env["VERCEL_GIT_COMMIT_REF"] ?? "").startsWith("techkriti-review-")) {
-    return new Response("Review environment", { status: 503 });
-  }
-  const secret = process.env["RAZORPAY_WEBHOOK_SECRET"];
-  const keyId = process.env["RAZORPAY_KEY_ID"];
-  const keySecret = process.env["RAZORPAY_KEY_SECRET"];
-  if (!secret || !keyId || !keySecret) return new Response("Webhook not configured", { status: 503 });
+  const config = razorpayConfig(process.env, import.meta.env["VITE_TECHKRITI_REVIEW_ONLY"] === "true");
+  if (!config?.webhookSecret) return new Response("Webhook not configured", { status: 503 });
+  const { id: keyId, secret: keySecret, webhookSecret: secret } = config;
   let raw: Uint8Array;
   try { raw = await readRaw(request); }
   catch { return new Response("Webhook cannot be read", { status: 413 }); }
