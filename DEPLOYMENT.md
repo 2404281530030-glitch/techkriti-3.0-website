@@ -16,3 +16,7 @@ Provider docs: [TanStack Start hosting](https://tanstack.com/start/latest/docs/f
 ## Pending checkout integration
 
 0010 adds a service-only, time-bound seat reservation database layer. It does not alter real checkout yet. Before launch, bind each payment attempt to its reserved event set and amount, reconcile delayed captures after expiry without consuming another participant’s seat, and run verified end-to-end Razorpay test-mode checkout. Do not enable production checkout based on the isolated SQL tests alone.
+
+0011 adds the database layer for individual general-pass checkout: reserve approved events, save a price/expiry, bind exactly one gateway order, and atomically claim seats for a matching captured payment. No events are opted in by default. Pending manual review is recorded for late, mismatched and extra captures; it never grants a seat or issues a refund. The legacy checkout and webhook remain unchanged. Before integration, prevent legacy and new creation paths from overlapping, route browser verification, refresh and signed webhooks through the same capture function for the new order, add authorized reconciliation/refund handling, and verify on isolated provider staging.
+
+The SQL checks use an in-memory database and synthetic records only. With `@electric-sql/pglite` available locally, run `node scripts/test-checkout-db.mjs`. For a separately installed copy, set `PGLITE_TEST_ENTRY` to its absolute `dist/index.js` path.
